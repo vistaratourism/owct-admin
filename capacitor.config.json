@@ -1,0 +1,9 @@
+{
+  "appId": "com.vistara.owctadmin",
+  "appName": "OWCT Admin",
+  "webDir": "www",
+  "server": {
+    "url": "https://vistaratourism.com/owct-admin.html?live=1",
+    "cleartext": false
+  }
+}
