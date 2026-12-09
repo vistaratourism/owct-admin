@@ -10,14 +10,17 @@ jobs:
             appName: OWCT Admin
             appId: com.vistara.owctadmin
             url: https://vistaratourism.com/owct-admin.html?live=1
+            icon: admin.png
           - name: driver
             appName: OWCT Driver
             appId: com.vistara.owctdriver
             url: https://vistaratourism.com/owct-driver.html?live=1
+            icon: driver.png
           - name: customer
             appName: OWCT Customer
             appId: com.vistara.owctcustomer
             url: https://vistaratourism.com/owct-customer.html?live=1
+            icon: customer.png
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,6 +45,17 @@ jobs:
           EOF
       - run: npm install
       - run: npx cap add android
+      - name: Set app icon
+        run: |
+          sudo apt-get install -y imagemagick
+          RES=android/app/src/main/res
+          rm -f $RES/mipmap-anydpi-v26/ic_launcher.xml $RES/mipmap-anydpi-v26/ic_launcher_round.xml
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            dir=${d%%:*}; size=${d##*:}
+            for f in ic_launcher ic_launcher_round ic_launcher_foreground; do
+              convert "${{ matrix.icon }}" -resize ${size}x${size} $RES/mipmap-$dir/$f.png
+            done
+          done
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
