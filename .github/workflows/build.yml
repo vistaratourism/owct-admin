@@ -3,6 +3,21 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: admin
+            appName: OWCT Admin
+            appId: com.vistara.owctadmin
+            url: https://vistaratourism.com/owct-admin.html?live=1
+          - name: driver
+            appName: OWCT Driver
+            appId: com.vistara.owctdriver
+            url: https://vistaratourism.com/owct-driver.html?live=1
+          - name: customer
+            appName: OWCT Customer
+            appId: com.vistara.owctcustomer
+            url: https://vistaratourism.com/owct-customer.html?live=1
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -12,11 +27,24 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Write config
+        run: |
+          cat > capacitor.config.json <<EOF
+          {
+            "appId": "${{ matrix.appId }}",
+            "appName": "${{ matrix.appName }}",
+            "webDir": "www",
+            "server": {
+              "url": "${{ matrix.url }}",
+              "cleartext": false
+            }
+          }
+          EOF
       - run: npm install
       - run: npx cap add android
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: app-apk
+          name: apk-${{ matrix.name }}
           path: android/app/build/outputs/apk/debug/app-debug.apk
